@@ -1,0 +1,1115 @@
+:: StoryTitle
+Cidade em movimento  - tarefa casa
+
+
+:: StoryData
+{
+  "ifid": "79d6cd20-658f-4614-85ab-fb000f6bb70f",
+  "format": "SugarCube",
+  "format-version": "2.37.3",
+  "start": "p3",
+  "zoom": 1
+}
+
+
+:: p3 {"position":"650,275","size":"100,100"}
+<style>
+    #p3v-scene {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        z-index: 1;
+        background: #000;
+        cursor: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: none;
+    }
+
+    #p3v-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        pointer-events: none;
+    }
+
+    .p3v-overlay-text {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 20px);
+        left: 50%;
+        transform: translateX(-50%);
+        color: #fff;
+        font-family: inherit;
+        font-size: clamp(1.05rem, 2.4vw, 1.75rem);
+        font-weight: 600;
+        text-align: center;
+        padding: 10px 22px;
+        background: rgba(0, 0, 0, 0.45);
+        border-radius: 10px;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        max-width: calc(100vw - 40px);
+        box-sizing: border-box;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    .p3v-instruction {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 95px);
+        left: 50%;
+        transform: translateX(-50%);
+        color: #fff;
+        font-family: inherit;
+        font-size: clamp(0.85rem, 1.8vw, 1.1rem);
+        font-style: italic;
+        text-align: center;
+        padding: 8px 18px;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 10px;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+        max-width: calc(100vw - 60px);
+        box-sizing: border-box;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    .p3v-gif {
+        position: absolute;
+        width: clamp(90px, 14vw, 160px);
+        height: clamp(90px, 14vw, 160px);
+        border-radius: 14px;
+        object-fit: cover;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+        pointer-events: none;
+        z-index: 5;
+        transition: transform 0.15s ease, box-shadow 0.25s ease;
+        transform: scale(1);
+    }
+
+    .p3v-gif[data-id="transito"].p3v-pulse {
+        box-shadow: 0 0 24px 6px rgba(59, 130, 246, 0.85);
+    }
+    .p3v-gif[data-id="obras"].p3v-pulse {
+        box-shadow: 0 0 24px 6px rgba(250, 204, 21, 0.9);
+    }
+    .p3v-gif[data-id="pessoas"].p3v-pulse {
+        box-shadow: 0 0 24px 6px rgba(34, 197, 94, 0.85);
+    }
+
+    .p3v-gif[data-id="transito"] { left: 8%;  top: 30%; }
+    .p3v-gif[data-id="obras"]    { right: 8%; top: 32%; }
+    .p3v-gif[data-id="pessoas"]  { left: 50%; top: 68%; transform: translateX(-50%); }
+
+    #p3v-robot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: clamp(130px, 18vw, 180px);
+        height: clamp(150px, 22vw, 210px);
+        pointer-events: none;
+        z-index: 30;
+        will-change: transform;
+        transform: translate3d(0, 0, 0);
+        --calm: 1;
+        --cry: 0;
+        --glitch: 0;
+        --talk: 0;
+    }
+
+    #p3v-robot svg {
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+        overflow: visible;
+    }
+
+    #p3v-robot .robot-hover {
+        transform-origin: 100px 180px;
+        animation: p3v-float 2.6s ease-in-out infinite;
+    }
+
+    @keyframes p3v-float {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-6px); }
+    }
+
+    #p3v-robot.shaking {
+        animation: p3v-shake 0.12s infinite;
+    }
+
+    @keyframes p3v-shake {
+        0%   { translate: 0 0; }
+        20%  { translate: -2px 1px; }
+        40%  { translate: 2px -1px; }
+        60%  { translate: -1.5px -2px; }
+        80%  { translate: 1.5px 2px; }
+        100% { translate: 0 0; }
+    }
+
+    #p3v-robot .screen-bg { fill: #1b263b; }
+
+    #p3v-robot .face-calm   { opacity: var(--calm, 1);   transition: opacity 0.2s; }
+    #p3v-robot .face-cry    { opacity: var(--cry, 0);    transition: opacity 0.2s; }
+    #p3v-robot .face-glitch { opacity: var(--glitch, 0); transition: opacity 0.2s; }
+    #p3v-robot .face-talk   { opacity: var(--talk, 0);   transition: opacity 0.2s; }
+
+    #p3v-robot .robot-glow {
+        opacity: var(--glitch, 0);
+        transition: opacity 0.2s;
+    }
+
+    @keyframes p3v-tear {
+        0%   { transform: translate(0, 0);    opacity: 0; }
+        20%  { opacity: 1; }
+        80%  { opacity: 1; }
+        100% { transform: translate(0, 22px); opacity: 0; }
+    }
+
+    #p3v-robot .tear-left  { animation: p3v-tear 1.4s ease-in infinite; }
+    #p3v-robot .tear-right { animation: p3v-tear 1.4s ease-in infinite; animation-delay: 0.7s; }
+
+    @keyframes p3v-talk-mouth {
+        from { transform: scaleY(1); }
+        to   { transform: scaleY(0.35); }
+    }
+
+    #p3v-robot .talk-mouth {
+        animation: p3v-talk-mouth 0.28s ease-in-out infinite alternate;
+        transform-origin: center;
+        transform-box: fill-box;
+    }
+
+    #p3v-robot .symbol {
+        opacity: 0;
+        font-family: sans-serif;
+        font-weight: 700;
+        transition: opacity 0.2s;
+    }
+    #p3v-robot .symbol.s1 { opacity: var(--glitch, 0); }
+    #p3v-robot .symbol.s2 { opacity: calc(var(--glitch, 0) * 0.9); }
+    #p3v-robot .symbol.s3 { opacity: calc(var(--glitch, 0) * 0.8); }
+
+    .p3v-speech-bubble {
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        margin-bottom: 8px;
+        transform: translateX(-50%);
+        background: #fff;
+        color: #0f172a;
+        padding: 8px 14px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: clamp(0.65rem, 1.3vw, 0.85rem);
+        font-weight: 600;
+        text-align: center;
+        max-width: 220px;
+        line-height: 1.25;
+        opacity: var(--talk, 0);
+        transition: opacity 0.25s ease;
+        pointer-events: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        white-space: normal;
+        z-index: 2;
+    }
+
+    .p3v-speech-bubble::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 8px solid transparent;
+        border-top-color: #fff;
+        border-bottom: 0;
+    }
+
+    #p3v-audio-prompt {
+        position: fixed;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 110px);
+        left: 50%;
+        transform: translateX(-50%);
+        color: #fff;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: clamp(0.8rem, 1.6vw, 1rem);
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        pointer-events: none;
+        z-index: 40;
+        display: none;
+    }
+
+    .p3v-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-left: calc(env(safe-area-inset-left, 0px) + 20px);
+        padding-right: calc(env(safe-area-inset-right, 0px) + 20px);
+        z-index: 50;
+        pointer-events: none;
+    }
+
+    #passages .p3v-nav a,
+    .p3v-nav a {
+        pointer-events: auto;
+        display: inline-block;
+        padding: 12px 26px;
+        background: rgba(0, 0, 0, 0.55) !important;
+        color: #fff !important;
+        text-decoration: none !important;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: clamp(0.9rem, 2vw, 1.05rem);
+        letter-spacing: 0.05em;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: background 0.2s ease, border-color 0.2s ease;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    #passages .p3v-nav a:hover,
+    .p3v-nav a:hover {
+        background: rgba(0, 0, 0, 0.75) !important;
+        border-color: rgba(255, 255, 255, 0.55);
+    }
+</style>
+
+<div id="p3v-scene">
+    <video id="p3v-video"
+           src="https://www.pexels.com/download/video/853889/"
+           autoplay muted loop playsinline preload="auto"></video>
+
+    <img class="p3v-gif" data-id="transito" id="p3v-gif-transito"
+         alt="Trânsito"
+         src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdW1lbjViNmN4Y29jdW0zdjRtZ2p3NnBobXIwbnNnb2Vhcm9xbnZzaCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/wnrPKbugw35n7rvELG/giphy.gif">
+
+    <img class="p3v-gif" data-id="obras" id="p3v-gif-obras"
+         alt="Obras"
+         src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcHBlOTd0Y2J2dmwyYTBldTAzcTIxbzFmMTZlb2k3Z21nMjg2NGlyNiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/tglydmUL6o9Eu7Qotg/giphy.gif">
+
+    <img class="p3v-gif" data-id="pessoas" id="p3v-gif-pessoas"
+         alt="Pessoas"
+         src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMjdiczhzZnhuOGR1cWZoeGR6NzF5dDZiZm1oNWdkMjk1MjJrZjlkOCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/26FPJGjhefSJuaRhu/giphy.gif">
+</div>
+
+<div class="p3v-overlay-text">Como soa esta cidade?</div>
+<div class="p3v-instruction">Move o robô pela cidade e observa como reage aos sons.</div>
+
+<div id="p3v-robot" aria-hidden="true">
+    <svg viewBox="0 0 200 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <g class="robot-hover">
+            <line x1="100" y1="55" x2="100" y2="30" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="100" cy="26" r="8" fill="#38bdf8"/>
+
+            <rect x="55" y="150" rx="20" ry="20" width="90" height="55" fill="#64748b"/>
+            <rect x="75" y="165" width="50" height="15" rx="4" fill="#0f172a"/>
+            <circle cx="90" cy="172.5" r="3" fill="#38bdf8"/>
+            <circle cx="105" cy="172.5" r="3" fill="#38bdf8"/>
+
+            <rect x="35" y="155" width="20" height="35" rx="8" fill="#94a3b8"/>
+            <rect x="145" y="155" width="20" height="35" rx="8" fill="#94a3b8"/>
+
+            <rect x="90" y="135" width="20" height="20" fill="#94a3b8"/>
+
+            <rect x="40" y="60" width="120" height="80" rx="22" ry="22" fill="#cbd5e1"/>
+            <circle cx="50" cy="70" r="3" fill="#94a3b8"/>
+            <circle cx="150" cy="70" r="3" fill="#94a3b8"/>
+            <circle cx="50" cy="130" r="3" fill="#94a3b8"/>
+            <circle cx="150" cy="130" r="3" fill="#94a3b8"/>
+
+            <rect x="55" y="75" width="90" height="50" rx="10" class="screen-bg"/>
+            <rect x="55" y="75" width="90" height="50" rx="10" fill="#ff4d4d" class="robot-glow"/>
+
+            <g class="face-calm">
+                <circle cx="80" cy="95" r="4" fill="#38bdf8"/>
+                <circle cx="120" cy="95" r="4" fill="#38bdf8"/>
+                <path d="M 90 108 Q 100 114 110 108" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <g class="face-cry">
+                <path d="M 68 92 Q 80 100 92 92" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M 108 92 Q 120 100 132 92" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M 90 118 Q 100 112 110 118" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <ellipse cx="80" cy="105" rx="3" ry="5" fill="#7dd3fc" class="tear tear-left"/>
+                <ellipse cx="120" cy="105" rx="3" ry="5" fill="#7dd3fc" class="tear tear-right"/>
+            </g>
+
+            <g class="face-glitch">
+                <path d="M 72 88 L 88 104 M 88 88 L 72 104" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 112 88 L 128 104 M 128 88 L 112 104" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 88 110 L 112 110 M 92 116 L 108 116" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+
+            <g class="face-talk">
+                <ellipse cx="100" cy="112" rx="10" ry="6" fill="#38bdf8" class="talk-mouth"/>
+            </g>
+        </g>
+
+        <text x="160" y="40" font-size="20" fill="#fbbf24" class="symbol s1">⚡</text>
+        <text x="20" y="40" font-size="20" fill="#f87171" class="symbol s2">⚠️</text>
+        <text x="170" y="70" font-size="16" fill="#a78bfa" class="symbol s3">❓</text>
+    </svg>
+
+    <div class="p3v-speech-bubble" id="p3v-speech-bubble">Esta cidade a toda a hora está barulho</div>
+</div>
+
+<div id="p3v-audio-prompt">🔊 Toca no ecrã para ativar o som</div>
+
+<div class="p3v-nav">
+    <div class="p3v-nav-left">[[VOLTAR->p3_proximidade]]</div>
+    <div class="p3v-nav-right">[[AVANÇAR->p4]]</div>
+</div>
+
+<<script>>
+$(document).one(":passageend", function () {
+    const scene  = document.getElementById("p3v-scene");
+    const video  = document.getElementById("p3v-video");
+    const robot  = document.getElementById("p3v-robot");
+    const prompt = document.getElementById("p3v-audio-prompt");
+    if (!scene || !robot || !video) return;
+
+    // ---------- Config ----------
+    const audioSources  = {
+        transito: "https://cdn.pixabay.com/download/audio/2025/10/27/audio_48babe7255.mp3",
+        obras:    "https://cdn.pixabay.com/download/audio/2022/03/10/audio_8ff9e91b28.mp3",
+        pessoas:  "https://cdn.pixabay.com/download/audio/2026/03/12/audio_f6ade9bfc2.mp3"
+    };
+    const ambientSrc    = "https://cdn.pixabay.com/audio/2026/01/15/audio_b3584536a2.mp3";
+    const gifMaxVolume  = 0.85;
+    const ambientVolume = 0.30;
+    const lerpFactor    = 0.18;
+    const robotRadiusPx = 75;
+
+    // ---------- State ----------
+    const gifs = [];
+    let audioAmbient = null;
+    let audioUnlocked = false;
+    let cleanupDone = false;
+    let promptHandler = null;
+
+    let robotX = window.innerWidth  / 2 - robotRadiusPx;
+    let robotY = window.innerHeight / 2 - robotRadiusPx;
+    let targetX = robotX;
+    let targetY = robotY;
+
+    let rafId = null;
+    let resizeTimeout = null;
+
+    // ---------- Vídeo ----------
+    function tryPlayVideo() {
+        const p = video.play();
+        if (p && typeof p.catch === "function") { p.catch(function () {}); }
+    }
+
+    // ---------- GIFs e Áudios ----------
+    function setupGifs() {
+        Object.keys(audioSources).forEach(function (id) {
+            const el = document.getElementById("p3v-gif-" + id);
+            if (!el) return;
+            const a = new Audio(audioSources[id]);
+            a.loop = true;
+            a.preload = "auto";
+            a.volume = 0;
+            try { a.load(); } catch (e) {}
+            gifs.push({ id: id, el: el, audio: a, cx: 0, cy: 0 });
+        });
+    }
+
+    // ---------- Áudio ambiente ----------
+    function initAmbient() {
+        audioAmbient = new Audio(ambientSrc);
+        audioAmbient.loop = true;
+        audioAmbient.preload = "auto";
+        audioAmbient.volume = ambientVolume;
+        const p = audioAmbient.play();
+        if (p && typeof p.catch === "function") {
+            p.catch(function () { showPrompt(); });
+        }
+    }
+
+    function showPrompt() {
+        if (!prompt) return;
+        prompt.style.display = "block";
+        if (promptHandler) return;
+        promptHandler = function () {
+            unlockAudio();
+            removePromptHandler();
+        };
+        document.addEventListener("pointerdown", promptHandler, true);
+        document.addEventListener("keydown",     promptHandler, true);
+        document.addEventListener("touchstart",  promptHandler, true);
+    }
+
+    function removePromptHandler() {
+        if (!promptHandler) return;
+        document.removeEventListener("pointerdown", promptHandler, true);
+        document.removeEventListener("keydown",     promptHandler, true);
+        document.removeEventListener("touchstart",  promptHandler, true);
+        promptHandler = null;
+    }
+
+    function unlockAudio() {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
+        if (prompt) prompt.style.display = "none";
+        if (audioAmbient) {
+            const p = audioAmbient.play();
+            if (p && typeof p.catch === "function") { p.catch(function () {}); }
+        }
+        gifs.forEach(function (g) {
+            const p = g.audio.play();
+            if (p && typeof p.catch === "function") { p.catch(function () {}); }
+        });
+    }
+
+    // ---------- Input ----------
+    function onPointerMove(e) {
+        if (e.clientX === undefined || e.clientY === undefined) return;
+        targetX = e.clientX - robotRadiusPx;
+        targetY = e.clientY - robotRadiusPx;
+    }
+
+    function onPointerDown(e) {
+        onPointerMove(e);
+        if (!audioUnlocked) unlockAudio();
+    }
+
+    function onResize() {
+        if (resizeTimeout) { clearTimeout(resizeTimeout); }
+        resizeTimeout = setTimeout(function () { resizeTimeout = null; }, 150);
+    }
+
+    // ---------- Loop ----------
+    function animate() {
+        robotX += (targetX - robotX) * lerpFactor;
+        robotY += (targetY - robotY) * lerpFactor;
+        robot.style.transform = "translate3d(" + robotX + "px, " + robotY + "px, 0)";
+
+        const robotCX = robotX + robotRadiusPx;
+        const robotCY = robotY + robotRadiusPx;
+        const maxDist = Math.min(window.innerWidth, window.innerHeight) * 0.45;
+
+        let cry = 0, glitch = 0, talk = 0;
+
+        gifs.forEach(function (g) {
+            if (!g.audio) return;
+            const r = g.el.getBoundingClientRect();
+            g.cx = r.left + r.width / 2;
+            g.cy = r.top + r.height / 2;
+
+            const dx = robotCX - g.cx;
+            const dy = robotCY - g.cy;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            let vol = 0;
+            if (maxDist >= dist) {
+                vol = 1 - (dist / maxDist);
+            }
+            const targetVol = vol * gifMaxVolume;
+            if (Math.abs(targetVol - g.audio.volume) > 0.01) {
+                g.audio.volume = g.audio.volume + (targetVol - g.audio.volume) * 0.15;
+            }
+
+            if (vol > 0.3) {
+                g.el.classList.add("p3v-pulse");
+            } else {
+                g.el.classList.remove("p3v-pulse");
+            }
+            const scaleVal = 1 + vol * 0.15;
+            g.el.style.transform = (g.id === "pessoas" ? "translateX(-50%) " : "") + "scale(" + scaleVal + ")";
+
+            if (g.id === "transito") cry = Math.max(cry, vol);
+            else if (g.id === "obras") glitch = Math.max(glitch, vol);
+            else if (g.id === "pessoas") talk = Math.max(talk, vol);
+        });
+
+        let finalCry = 0, finalGlitch = 0;
+        if (cry > 0.1 || glitch > 0.1) {
+            if (cry >= glitch) finalCry = cry;
+            else finalGlitch = glitch;
+        }
+
+        const emotiveMax = Math.max(finalCry, finalGlitch, talk * 0.85);
+        const calmVisible = Math.max(0, 1 - emotiveMax);
+
+        robot.style.setProperty("--calm",   calmVisible);
+        robot.style.setProperty("--cry",    finalCry);
+        robot.style.setProperty("--glitch", finalGlitch);
+        robot.style.setProperty("--talk",   talk);
+
+        if (finalGlitch > 0.55) {
+            robot.classList.add("shaking");
+        } else {
+            robot.classList.remove("shaking");
+        }
+
+        rafId = requestAnimationFrame(animate);
+    }
+
+    // ---------- Cleanup ----------
+    function cleanup() {
+        if (cleanupDone) return;
+        cleanupDone = true;
+
+        if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+        if (resizeTimeout !== null) { clearTimeout(resizeTimeout); resizeTimeout = null; }
+
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerdown", onPointerDown);
+        window.removeEventListener("resize", onResize);
+
+        try { video.pause(); } catch (e) {}
+
+        gifs.forEach(function (g) {
+            const a = g.audio;
+            if (!a) return;
+            try { a.pause(); } catch (e) {}
+            try { a.currentTime = 0; } catch (e) {}
+            try { a.src = ""; } catch (e) {}
+            try { a.load(); } catch (e) {}
+        });
+
+        if (audioAmbient) {
+            try { audioAmbient.pause(); } catch (e) {}
+            try { audioAmbient.currentTime = 0; } catch (e) {}
+            try { audioAmbient.src = ""; } catch (e) {}
+            try { audioAmbient.load(); } catch (e) {}
+            audioAmbient = null;
+        }
+
+        removePromptHandler();
+    }
+
+    // ---------- Init ----------
+    tryPlayVideo();
+    setupGifs();
+
+    robot.style.transform = "translate3d(" + robotX + "px, " + robotY + "px, 0)";
+
+    initAmbient();
+
+    document.addEventListener("pointerdown", unlockAudio, { once: true, capture: true });
+    document.addEventListener("touchstart",  unlockAudio, { once: true, capture: true });
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("resize", onResize);
+
+    rafId = requestAnimationFrame(animate);
+
+    $(document).one(":passageinit", function () {
+        cleanup();
+    });
+});
+<</script>>
+
+
+:: p3_proximidade {"position":"525,400","size":"100,100"}
+
+
+
+:: p4 {"position":"712.5,400","size":"100,100"}
+<style>
+  #p6-scene {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #000;
+    cursor: none;
+    touch-action: none;
+    z-index: 10;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  #p6-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  #p6-gifs {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  #p6-gifs img {
+    position: absolute;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5));
+  }
+
+  /* Distribuição dos GIFs */
+  #p6-gif-traffic      { top: 22%; left: 10%; width: 120px; height: 120px; }
+  #p6-gif-construction { bottom: 25%; left: 15%; width: 120px; height: 120px; }
+  #p6-gif-people       { top: 40%; right: 12%; width: 120px; height: 120px; }
+
+  @media (max-width: 600px) {
+    #p6-gif-traffic      { top: 18%; left: 5%; width: 80px; height: 80px; }
+    #p6-gif-construction { bottom: 20%; left: 5%; width: 80px; height: 80px; }
+    #p6-gif-people       { top: 45%; right: 5%; width: 80px; height: 80px; }
+  }
+
+  /* Contentor do Gato (Cursor) */
+  #p6-avatar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 220px;
+    height: 220px;
+    pointer-events: none;
+    z-index: 5;
+    will-change: transform;
+    cursor: none;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.6));
+  }
+
+  /* Camadas das expressões */
+  .p6-cat-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.3s ease;
+  }
+
+  .p6-cat-relaxed {
+    animation: p6-breathe 2.5s ease-in-out infinite;
+  }
+
+  .p6-cat-scared {
+    opacity: 0; /* Controlado via JS */
+    animation: p6-shake 0.15s linear infinite;
+  }
+
+  @keyframes p6-breathe {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes p6-shake {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-2px, -2px) rotate(-1deg); }
+    50% { transform: translate(2px, 2px) rotate(1deg); }
+    75% { transform: translate(-2px, 2px) rotate(-1deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+  }
+
+  /* UI Topo */
+  #p6-ui-top {
+    position: absolute;
+    top: 6vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90vw, 720px);
+    text-align: center;
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    pointer-events: none;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #p6-ui-top .p6-title {
+    font-size: clamp(20px, 2.5vw, 32px);
+    font-weight: bold;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 0, 0, 0.6);
+  }
+
+  #p6-ui-top .p6-instruction {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: clamp(13px, 1.4vw, 16px);
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 8px 16px;
+    border-radius: 20px;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  /* Aviso de Áudio */
+  #p6-audio-hint {
+    position: absolute;
+    bottom: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    z-index: 6;
+    display: none;
+    pointer-events: none;
+    animation: p6-pulse 2s infinite;
+  }
+
+  @keyframes p6-pulse {
+    0% { opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { opacity: 0.7; }
+  }
+
+  /* Navegação */
+  #p6-nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: max(5vh, 20px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 max(5vw, 18px);
+    gap: 12px;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  #p6-nav a {
+    display: inline-block;
+    padding: 12px 24px;
+    box-sizing: border-box;
+    background: rgba(18, 18, 18, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    color: #ffffff !important;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: clamp(13px, 1.4vw, 16px);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    max-width: 45vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: auto;
+  }
+
+  #p6-nav a:hover, #p6-nav a:focus {
+    background: rgba(70, 70, 70, 0.85);
+    border-color: rgba(255, 255, 255, 0.9);
+    outline: none;
+  }
+
+  @media (max-width: 420px) {
+    #p6-nav a {
+      padding: 10px 14px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+    #p6-nav {
+      padding: 0 12px;
+      bottom: 14px;
+      gap: 8px;
+    }
+    #p6-ui-top {
+      top: 5vh;
+    }
+  }
+</style>
+
+<div id="p6-scene">
+  <video id="p6-video" autoplay loop muted playsinline>
+    <source src="https://www.pexels.com/download/video/853889/" type="video/mp4">
+  </video>
+
+  <div id="p6-gifs">
+    <img id="p6-gif-traffic" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMXNrYzdpbjV6b2hiOXp1cXA1czgzbm5nYWZyOWdwOTNjY3QyNHQxaiZlcD12MV_zdGlja2Vyc19zZWFyY2gmY3Q9cw/aWDr1rQeDjmK2bAFUo/giphy.gif" alt="Trânsito">
+    <img id="p6-gif-construction" src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cjJkZGE4YXRtN2hzdzVleGc1cGQ0ODVuaW1kNmdqcTJpaHNyZmJ4eSZlcD12MV_zdGlja2Vyc19zZWFyY2gmY3Q9cw/Q8f6It0elyxSCX66Od/giphy.gif" alt="Obras">
+    <img id="p6-gif-people" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExejEzbDlidjJnaWFkYjNteDIxbXkyMTVmeWJrdnh6Y3Fiemp5c2NpaiZlcD12MV_zdGlja2Vyc19zZWFyY2gmY3Q9cw/dhGGpFEXFUN63MVaSR/giphy.gif" alt="Pessoas">
+  </div>
+
+  <!-- Gato (Cursor) -->
+  <div id="p6-avatar">
+    <!-- Estado 1: Gato Tranquilo (Olhos Fechados Relaxados, Boca Serena) -->
+    <div class="p6-cat-layer p6-cat-relaxed">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Orelhas -->
+        <path d="M 15 35 Q 15 10 35 25 Z" fill="#FFB6C1" stroke="#FF69B4" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M 85 35 Q 85 10 65 25 Z" fill="#FFB6C1" stroke="#FF69B4" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M 20 32 Q 20 16 32 26 Z" fill="#FF69B4"/>
+        <path d="M 80 32 Q 80 16 68 26 Z" fill="#FF69B4"/>
+        <!-- Cabeça Grande -->
+        <circle cx="50" cy="55" r="42" fill="#FFB6C1" stroke="#FF69B4" stroke-width="2"/>
+        <!-- Olhos Fechados Relaxados -->
+        <path d="M 25 50 Q 35 45 45 50" stroke="#2C3E50" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M 55 50 Q 65 45 75 50" stroke="#2C3E50" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- Bochechas -->
+        <circle cx="22" cy="62" r="8" fill="#FF1493" opacity="0.4"/>
+        <circle cx="78" cy="62" r="8" fill="#FF1493" opacity="0.4"/>
+        <!-- Nariz -->
+        <polygon points="46,62 54,62 50,68" fill="#FF1493" stroke="#FF1493" stroke-width="1" stroke-linejoin="round"/>
+        <!-- Boca Serena -->
+        <path d="M 45 74 Q 50 78 55 74" stroke="#2C3E50" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Estado 2: Gato Assustado (Olhos Fortemente Fechados, Boca Bem Aberta, Orelhas para trás) -->
+    <div class="p6-cat-layer p6-cat-scared" id="p6-cat-scared-layer">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Orelhas para trás -->
+        <path d="M 12 42 Q 10 15 30 30 Z" fill="#FFB6C1" stroke="#FF69B4" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M 88 42 Q 90 15 70 30 Z" fill="#FFB6C1" stroke="#FF69B4" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M 16 40 Q 15 20 27 31 Z" fill="#FF69B4"/>
+        <path d="M 84 40 Q 85 20 73 31 Z" fill="#FF69B4"/>
+        <!-- Cabeça Grande -->
+        <circle cx="50" cy="55" r="42" fill="#FFB6C1" stroke="#FF69B4" stroke-width="2"/>
+        <!-- Olhos Fortemente Fechados (Sobrancelhas franzidas) -->
+        <path d="M 20 50 L 35 42 L 45 52" stroke="#2C3E50" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 80 50 L 65 42 L 55 52" stroke="#2C3E50" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Bochechas -->
+        <circle cx="22" cy="62" r="8" fill="#FF1493" opacity="0.4"/>
+        <circle cx="78" cy="62" r="8" fill="#FF1493" opacity="0.4"/>
+        <!-- Nariz -->
+        <polygon points="46,62 54,62 50,68" fill="#FF1493" stroke="#FF1493" stroke-width="1" stroke-linejoin="round"/>
+        <!-- Boca Bem Aberta (Susto) -->
+        <ellipse cx="50" cy="78" rx="12" ry="16" fill="#2C3E50"/>
+        <ellipse cx="50" cy="86" rx="7" ry="6" fill="#FF69B4"/> <!-- Língua -->
+      </svg>
+    </div>
+  </div>
+
+  <div id="p6-ui-top">
+    <div class="p6-title">Como soa esta cidade?</div>
+    <div class="p6-instruction">Move o gato pela cidade e descobre como reage aos sons.</div>
+  </div>
+
+  <div id="p6-audio-hint">Toca no ecrã para ativar o som</div>
+
+  <div id="p6-nav">
+    [[VOLTAR->p5]]
+    [[AVANÇAR->p7]]
+  </div>
+</div>
+
+<<script>>
+$(document).one(":passageend", function () {
+  var sceneEl  = document.getElementById("p6-scene");
+  var avatarEl = document.getElementById("p6-avatar");
+  var scaredLayer = document.getElementById("p6-cat-scared-layer");
+  var hintEl   = document.getElementById("p6-audio-hint");
+  
+  var gifTraffic = document.getElementById("p6-gif-traffic");
+  var gifConstruction = document.getElementById("p6-gif-construction");
+  var gifPeople = document.getElementById("p6-gif-people");
+
+  if (!sceneEl || !avatarEl || !scaredLayer) return;
+
+  // ---------- ÁUDIO ----------
+  var audioUrls = {
+    traffic: "https://cdn.pixabay.com/download/audio/2025/10/27/audio_48babe7255.mp3",
+    construction: "https://cdn.pixabay.com/download/audio/2022/03/10/audio_8ff9e91b28.mp3",
+    people: "https://cdn.pixabay.com/download/audio/2026/03/12/audio_f6ade9bfc2.mp3",
+    ambient: "https://cdn.pixabay.com/audio/2026/01/15/audio_b3584536a2.mp3"
+  };
+
+  var audioAmbient = new Audio(audioUrls.ambient);
+  var audioTraffic = new Audio(audioUrls.traffic);
+  var audioConstruction = new Audio(audioUrls.construction);
+  var audioPeople = new Audio(audioUrls.people);
+
+  audioAmbient.loop = true;
+  audioTraffic.loop = true;
+  audioConstruction.loop = true;
+  audioPeople.loop = true;
+
+  audioAmbient.volume = 0.2; 
+  audioTraffic.volume = 0;
+  audioConstruction.volume = 0;
+  audioPeople.volume = 0;
+
+  var audioStarted = false;
+  var audioTracks = [
+    { el: gifTraffic, audio: audioTraffic, currentVol: 0, targetVol: 0 },
+    { el: gifConstruction, audio: audioConstruction, currentVol: 0, targetVol: 0 },
+    { el: gifPeople, audio: audioPeople, currentVol: 0, targetVol: 0 }
+  ];
+
+  function tryPlayAudio() {
+    if (audioStarted) return;
+    var allAudios = [audioAmbient, audioTraffic, audioConstruction, audioPeople];
+    var playPromises = allAudios.map(function (a) { return a.play(); });
+    
+    Promise.all(playPromises)
+      .then(function () {
+        audioStarted = true;
+        hintEl.style.display = "none";
+        cleanupAutoplayListeners();
+      })
+      .catch(function () {
+        hintEl.style.display = "block";
+      });
+  }
+
+  function onFirstInteraction() { tryPlayAudio(); }
+  
+  function cleanupAutoplayListeners() {
+    document.removeEventListener("pointerdown", onFirstInteraction, true);
+    document.removeEventListener("keydown", onFirstInteraction, true);
+    document.removeEventListener("touchstart", onFirstInteraction, true);
+  }
+
+  document.addEventListener("pointerdown", onFirstInteraction, true);
+  document.addEventListener("keydown", onFirstInteraction, true);
+  document.addEventListener("touchstart", onFirstInteraction, true);
+
+  tryPlayAudio();
+
+  // ---------- MOVIMENTO DO GATO ----------
+  var state = {
+    disposed: false,
+    avatarX: window.innerWidth / 2,
+    avatarY: window.innerHeight / 2,
+    targetX: window.innerWidth / 2,
+    targetY: window.innerHeight / 2,
+    rafId: null
+  };
+
+  function onPointerMove(e) {
+    state.targetX = e.clientX;
+    state.targetY = e.clientY;
+  }
+
+  function onPointerDown(e) {
+    state.targetX = e.clientX;
+    state.targetY = e.clientY;
+  }
+
+  sceneEl.addEventListener("pointermove", onPointerMove);
+  sceneEl.addEventListener("pointerdown", onPointerDown);
+
+  // ---------- LOOP PRINCIPAL ----------
+  function mainLoop() {
+    if (state.disposed) return;
+
+    // Movimento suave do gato
+    state.avatarX += (state.targetX - state.avatarX) * 0.12;
+    state.avatarY += (state.targetY - state.avatarY) * 0.12;
+    
+    // O contentor tem 220x220, subtraímos 110 para centrar
+    avatarEl.style.transform = "translate(" + (state.avatarX - 110) + "px, " + (state.avatarY - 110) + "px)";
+
+    // Cálculo de distâncias e volumes
+    var maxDist = Math.min(window.innerWidth, window.innerHeight) * 0.55; 
+    if (maxDist < 200) maxDist = 200;
+
+    var maxIntensity = 0; // Controla a expressão do gato
+
+    audioTracks.forEach(function (track) {
+      var rect = track.el.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      
+      var dist = Math.hypot(cx - state.avatarX, cy - state.avatarY);
+      
+      // Fator de intensidade do som (0 a 1)
+      var volFactor = Math.max(0, 1 - (dist / maxDist));
+      volFactor = Math.pow(volFactor, 1.5);
+      
+      if (volFactor > maxIntensity) maxIntensity = volFactor;
+      
+      track.targetVol = volFactor * 0.85; // Volume máximo de 0.85
+      track.currentVol += (track.targetVol - track.currentVol) * 0.08;
+      
+      if (audioStarted) {
+        track.audio.volume = Math.max(0, Math.min(1, track.currentVol));
+      }
+    });
+
+    // Controlo da expressão do gato (Transição suave baseada na intensidade)
+    // Multiplicamos por 1.8 para o gato reagir um pouco antes de o som estar no máximo
+    var reactionOpacity = Math.min(1, maxIntensity * 1.8);
+    
+    // Aplica a opacidade à cara de susto. 
+    // A cara relaxada fica por baixo, por isso não precisamos de mexer nela.
+    scaredLayer.style.opacity = reactionOpacity;
+
+    state.rafId = requestAnimationFrame(mainLoop);
+  }
+
+  state.rafId = requestAnimationFrame(mainLoop);
+
+  // ---------- CLEANUP ----------
+  function cleanup() {
+    if (state.disposed) return;
+    state.disposed = true;
+
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+
+    sceneEl.removeEventListener("pointermove", onPointerMove);
+    sceneEl.removeEventListener("pointerdown", onPointerDown);
+    
+    cleanupAutoplayListeners();
+
+    var allAudios = [audioAmbient, audioTraffic, audioConstruction, audioPeople];
+    allAudios.forEach(function (a) {
+      try {
+        a.pause();
+        a.removeAttribute("src");
+        a.load();
+      } catch (e) {}
+    });
+  }
+
+  $(document).one(":passagestart", cleanup);
+});
+<</script>>
+
+
+:: p5 {"position":"650,525","size":"100,100"}
+
+
+
+:: p7 {"position":"775,525","size":"100,100"}
+
+
+
+:: StoryScript [script]
+/* Início importa biblioteca Three */
+
+var threeScript = document.createElement('script');
+threeScript.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+document.head.appendChild(threeScript);
+
+/* Fim importa biblioteca Three */
+
+
+
+
